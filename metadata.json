@@ -1,0 +1,5 @@
+{
+  "name": "IntegraCare HMIS & LIS",
+  "description": "A comprehensive Hospital Management and Laboratory Information System designed to streamline patient care from registration to results. It features role-based dashboards for reception, doctors, nurses, and lab technicians, all built on a modern, interoperable architecture.",
+  "requestFramePermissions": []
+}
