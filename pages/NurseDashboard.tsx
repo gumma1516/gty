@@ -3,7 +3,11 @@ import { useAppContext } from '../context/AppContext';
 import { Appointment, AppointmentStatus, Observation, Patient } from '../types';
 import { VITAL_SIGNS } from '../constants';
 import Card from '../components/common/Card';
+import QueueListItem from '../components/common/QueueListItem';
+import EmptyState from '../components/common/EmptyState';
 import { HeartIcon } from '../components/icons/Icons';
+import { inputClasses } from '../utils/formStyles';
+import { getPatient } from '../utils/lookups';
 
 type Task = Appointment;
 
@@ -14,11 +18,11 @@ const NurseDashboard: React.FC = () => {
   const vitalsQueue = appointments.filter(a => a.status === AppointmentStatus.Arrived);
   const tasks: Task[] = vitalsQueue;
 
-  const getPatient = (patientId: string): Patient | undefined => patients.find(p => p.id === patientId);
+
 
   const VitalsForm = ({ appointment }: { appointment: Appointment }) => {
     const [vitals, setVitals] = useState<Record<string, string>>({});
-    const patient = getPatient(appointment.patientId);
+    const patient = getPatient(patients, appointment.patientId);
     
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -45,7 +49,7 @@ const NurseDashboard: React.FC = () => {
                             type="text"
                             value={vitals[sign.text] || ''}
                             onChange={(e) => setVitals(prev => ({ ...prev, [sign.text]: e.target.value }))}
-                            className="mt-1 block w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm text-text-primary"
+                            className={`mt-1 ${inputClasses} text-text-primary`}
                             required
                         />
                     </div>
@@ -62,24 +66,16 @@ const NurseDashboard: React.FC = () => {
       <div className="md:col-span-1">
         <Card title="Patient Queue">
           <div className="space-y-2 max-h-[75vh] overflow-y-auto">
-            {tasks.length > 0 ? tasks.map(task => {
-                const patient = getPatient(task.patientId);
-                return (
-                    <div
-                      key={task.id}
-                      onClick={() => setSelectedTask(task)}
-                      className={`p-3 rounded-lg cursor-pointer flex items-start space-x-3 ${selectedTask?.id === task.id ? 'bg-primary text-white' : 'bg-slate-800/50 hover:bg-slate-700'}`}
-                    >
-                      <HeartIcon className="w-6 h-6 text-red-500 mt-1"/>
-                      <div>
-                        <p className="font-semibold text-text-primary">{patient?.name}</p>
-                        <p className={`text-sm ${selectedTask?.id === task.id ? 'text-sky-200' : 'text-text-secondary'}`}>
-                            Needs Vitals Check
-                        </p>
-                      </div>
-                    </div>
-                )
-            }) : <p className="text-text-secondary text-center py-4">No patients in the queue.</p>}
+            {tasks.length > 0 ? tasks.map(task => (
+                <QueueListItem
+                    key={task.id}
+                    isSelected={selectedTask?.id === task.id}
+                    onClick={() => setSelectedTask(task)}
+                    title={getPatient(patients, task.patientId)?.name || 'Unknown'}
+                    subtitle="Needs Vitals Check"
+                    icon={<HeartIcon className="w-6 h-6 text-red-500 mt-1"/>}
+                />
+            )) : <p className="text-text-secondary text-center py-4">No patients in the queue.</p>}
           </div>
         </Card>
       </div>
@@ -88,9 +84,7 @@ const NurseDashboard: React.FC = () => {
             {selectedTask ? (
                 <VitalsForm appointment={selectedTask} />
             ) : (
-                <div className="text-center py-12 text-text-secondary">
-                    <p>Select a patient from the queue to perform a task.</p>
-                </div>
+                <EmptyState message="Select a patient from the queue to perform a task." />
             )}
         </Card>
       </div>

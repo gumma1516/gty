@@ -3,7 +3,10 @@ import { useAppContext } from '../context/AppContext';
 import { Appointment, Patient, ServiceRequest, DiagnosticReport } from '../types';
 import { PRACTITIONERS, LAB_TESTS } from '../constants';
 import Card from '../components/common/Card';
+import QueueListItem from '../components/common/QueueListItem';
+import EmptyState from '../components/common/EmptyState';
 import { BeakerIcon } from '../components/icons/Icons';
+import { getPatient } from '../utils/lookups';
 
 const DoctorDashboard: React.FC = () => {
     const { patients, appointments, serviceRequests, diagnosticReports, addServiceRequest } = useAppContext();
@@ -69,10 +72,13 @@ const DoctorDashboard: React.FC = () => {
                 <Card title="Today's Patients">
                     <div className="space-y-2 max-h-[75vh] overflow-y-auto">
                         {doctorAppointments.map(app => (
-                            <div key={app.id} onClick={() => setSelectedAppointment(app)} className={`p-3 rounded-lg cursor-pointer ${selectedAppointment?.id === app.id ? 'bg-primary text-white' : 'bg-slate-800/50 hover:bg-slate-700'}`}>
-                                <p className="font-semibold">{patients.find(p => p.id === app.patientId)?.name}</p>
-                                <p className={`text-sm ${selectedAppointment?.id === app.id ? 'text-sky-200' : 'text-text-secondary'}`}>{new Date(app.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {app.reason}</p>
-                            </div>
+                            <QueueListItem
+                                key={app.id}
+                                isSelected={selectedAppointment?.id === app.id}
+                                onClick={() => setSelectedAppointment(app)}
+                                title={getPatient(patients, app.patientId)?.name || 'Unknown'}
+                                subtitle={`${new Date(app.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${app.reason}`}
+                            />
                         ))}
                     </div>
                 </Card>
@@ -119,9 +125,7 @@ const DoctorDashboard: React.FC = () => {
                     </Card>
                 ) : (
                     <Card>
-                        <div className="text-center py-12 text-text-secondary">
-                            <p>Select a patient from the list to view details and start a consultation.</p>
-                        </div>
+                        <EmptyState message="Select a patient from the list to view details and start a consultation." />
                     </Card>
                 )}
             </div>

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { UserRole } from '../types';
 import Card from '../components/common/Card';
 import { StethoscopeIcon } from '../components/icons/Icons';
+import { inputClasses, labelClasses } from '../utils/formStyles';
 
 const LoginPage: React.FC = () => {
   const [username, setUsername] = useState('');
@@ -30,8 +31,7 @@ const LoginPage: React.FC = () => {
     }
   };
   
-  const inputClasses = "block w-full p-2 border border-slate-600 bg-slate-700 text-slate-200 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm";
-  const labelClasses = "block text-sm font-medium text-slate-300 mb-1";
+
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
