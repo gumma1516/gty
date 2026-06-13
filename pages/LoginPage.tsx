@@ -60,7 +60,7 @@ const LoginPage: React.FC = () => {
                         onChange={(e) => setUsername(e.target.value)}
                         required
                         className={inputClasses}
-                        placeholder="ggg"
+                        placeholder="Enter your user ID"
                     />
                 </div>
                 <div>
@@ -72,7 +72,7 @@ const LoginPage: React.FC = () => {
                         onChange={(e) => setPassword(e.target.value)}
                         required
                         className={inputClasses}
-                        placeholder="fff"
+                        placeholder="Enter your password"
                     />
                 </div>
                 <div>

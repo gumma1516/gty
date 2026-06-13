@@ -90,7 +90,7 @@ const ReceptionDashboard: React.FC = () => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
                                 <div>
                                     <label htmlFor="fullName" className={labelClasses}>Full Name</label>
-                                    <input id="fullName" type="text" placeholder="John Doe" value={patientForm.name} onChange={e => setPatientForm({...patientForm, name: e.target.value})} required className={inputClasses} />
+                                    <input id="fullName" type="text" placeholder="John Doe" maxLength={100} value={patientForm.name} onChange={e => setPatientForm({...patientForm, name: e.target.value})} required className={inputClasses} />
                                 </div>
                                 <div>
                                     <label htmlFor="dob" className={labelClasses}>Date of Birth</label>
@@ -104,7 +104,7 @@ const ReceptionDashboard: React.FC = () => {
                                 </div>
                                 <div>
                                     <label htmlFor="contact" className={labelClasses}>Contact Phone</label>
-                                    <input id="contact" type="tel" placeholder="(555) 123-4567" value={patientForm.contact} onChange={e => setPatientForm({...patientForm, contact: e.target.value})} required className={inputClasses} />
+                                    <input id="contact" type="tel" placeholder="(555) 123-4567" pattern="[\d\s\-\(\)\+]+" title="Phone number may only contain digits, spaces, hyphens, parentheses, and +" value={patientForm.contact} onChange={e => setPatientForm({...patientForm, contact: e.target.value})} required className={inputClasses} />
                                 </div>
                                 <div className="md:col-span-2">
                                     <label htmlFor="address" className={labelClasses}>Address</label>
@@ -123,7 +123,7 @@ const ReceptionDashboard: React.FC = () => {
                                 </div>
                                 <div>
                                     <label htmlFor="emergencyPhone" className={labelClasses}>Contact Phone</label>
-                                    <input id="emergencyPhone" type="tel" placeholder="(555) 765-4321" value={patientForm.emergencyContactPhone} onChange={e => setPatientForm({...patientForm, emergencyContactPhone: e.target.value})} required className={inputClasses} />
+                                    <input id="emergencyPhone" type="tel" placeholder="(555) 765-4321" pattern="[\d\s\-\(\)\+]+" title="Phone number may only contain digits, spaces, hyphens, parentheses, and +" value={patientForm.emergencyContactPhone} onChange={e => setPatientForm({...patientForm, emergencyContactPhone: e.target.value})} required className={inputClasses} />
                                 </div>
                             </div>
                             <div>
