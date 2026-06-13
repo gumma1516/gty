@@ -3,7 +3,10 @@ import { useAppContext } from '../context/AppContext';
 import { Gender, AppointmentStatus } from '../types';
 import { DEPARTMENTS, PRACTITIONERS } from '../constants';
 import Card from '../components/common/Card';
+import TabNav from '../components/common/TabNav';
 import { UserPlusIcon, CalendarPlusIcon, ClipboardListIcon } from '../components/icons/Icons';
+import { inputClasses, labelClasses } from '../utils/formStyles';
+import { getPatientName, getPractitionerName } from '../utils/lookups';
 
 const ReceptionDashboard: React.FC = () => {
     const { patients, appointments, addPatient, addAppointment, updateAppointmentStatus } = useAppContext();
@@ -63,24 +66,24 @@ const ReceptionDashboard: React.FC = () => {
         setAppointmentForm({ patientId: '', practitionerId: PRACTITIONERS[0].id, department: DEPARTMENTS[0], date: '', time: '', reason: '' });
     };
 
-    const getPatientName = (id: string) => patients.find(p => p.id === id)?.name || 'Unknown';
-    const getPractitionerName = (id: string) => PRACTITIONERS.find(p => p.id === id)?.name || 'Unknown';
+
     
     const todayAppointments = appointments.filter(a => new Date(a.date).toDateString() === new Date().toDateString());
 
-    const inputClasses = "block w-full p-2 border border-slate-600 bg-slate-700 text-slate-200 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm";
-    const labelClasses = "block text-sm font-medium text-slate-300 mb-1";
+
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2">
                 <Card>
-                    <div className="border-b border-border">
-                        <nav className="-mb-px flex space-x-8 px-6" aria-label="Tabs">
-                            <button onClick={() => setActiveTab('register')} className={`${activeTab === 'register' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-slate-300 hover:border-slate-400'} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center`}><UserPlusIcon className="w-5 h-5 mr-2" /> Register Patient</button>
-                            <button onClick={() => setActiveTab('appointment')} className={`${activeTab === 'appointment' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-slate-300 hover:border-slate-400'} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center`}><CalendarPlusIcon className="w-5 h-5 mr-2" /> Book Appointment</button>
-                        </nav>
-                    </div>
+                    <TabNav
+                        tabs={[
+                            { key: 'register', label: 'Register Patient', icon: <UserPlusIcon className="w-5 h-5 mr-2" /> },
+                            { key: 'appointment', label: 'Book Appointment', icon: <CalendarPlusIcon className="w-5 h-5 mr-2" /> },
+                        ]}
+                        activeTab={activeTab}
+                        onTabChange={setActiveTab}
+                    />
                     {activeTab === 'register' && (
                         <form onSubmit={handlePatientSubmit} className="space-y-6 p-6">
                             <div>
@@ -163,7 +166,7 @@ const ReceptionDashboard: React.FC = () => {
                     <div className="space-y-4 max-h-96 overflow-y-auto">
                         {todayAppointments.length > 0 ? todayAppointments.map(app => (
                             <div key={app.id} className="p-3 bg-slate-800/50 rounded-lg">
-                                <p className="font-semibold text-text-primary">{getPatientName(app.patientId)}</p>
+                                <p className="font-semibold text-text-primary">{getPatientName(patients, app.patientId)}</p>
                                 <p className="text-sm text-text-secondary">{new Date(app.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} with {getPractitionerName(app.practitionerId)}</p>
                                 <div className="flex items-center justify-between mt-2">
                                     <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${app.status === AppointmentStatus.Scheduled ? 'bg-blue-900/70 text-blue-300' : 'bg-green-900/70 text-green-300'}`}>{app.status}</span>

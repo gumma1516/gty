@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { Patient, Appointment, DiagnosticReport, ServiceRequest } from '../types';
-import { PRACTITIONERS } from '../constants';
 import Card from '../components/common/Card';
+import PatientSelect from '../components/common/PatientSelect';
+import { getPractitionerName } from '../utils/lookups';
 
 const PatientPortal: React.FC = () => {
     const { patients, appointments, diagnosticReports, serviceRequests } = useAppContext();
@@ -27,20 +28,12 @@ const PatientPortal: React.FC = () => {
     return (
         <div>
             <Card className="mb-6">
-                <div className="p-4">
-                    <label htmlFor="patient-select" className="block text-sm font-medium text-slate-300">Select Your Profile</label>
-                    <select
-                        id="patient-select"
-                        className="mt-1 block w-full pl-3 pr-10 py-2 text-base bg-slate-700 border-slate-600 text-slate-200 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm rounded-md"
-                        value={selectedPatientId || ''}
-                        onChange={(e) => setSelectedPatientId(e.target.value)}
-                    >
-                        <option value="" disabled>-- Select a patient --</option>
-                        {patients.map(p => (
-                            <option key={p.id} value={p.id}>{p.name} (MRN: {p.id})</option>
-                        ))}
-                    </select>
-                </div>
+                <PatientSelect
+                    patients={patients}
+                    value={selectedPatientId}
+                    onChange={setSelectedPatientId}
+                    label="Select Your Profile"
+                />
             </Card>
 
             {selectedPatient && (
@@ -51,7 +44,7 @@ const PatientPortal: React.FC = () => {
                                 {patientAppointments.length > 0 ? patientAppointments.map(app => (
                                     <div key={app.id} className="p-4 bg-slate-800/50 rounded-lg border-l-4 border-primary">
                                         <p className="font-bold text-primary">{app.department}</p>
-                                        <p className="text-text-primary">With <strong>{PRACTITIONERS.find(p => p.id === app.practitionerId)?.name}</strong></p>
+                                        <p className="text-text-primary">With <strong>{getPractitionerName(app.practitionerId)}</strong></p>
                                         <p className="text-sm text-text-secondary">{new Date(app.date).toLocaleString()}</p>
                                         <p className="text-text-secondary">Reason: {app.reason}</p>
                                         <p className="mt-2"><span className="px-2 py-1 text-xs font-semibold text-blue-300 bg-blue-900/70 rounded-full">{app.status}</span></p>

@@ -2,6 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { Patient } from '../types';
 import Card from '../components/common/Card';
+import PatientSelect from '../components/common/PatientSelect';
+import { getPatientName } from '../utils/lookups';
 
 const SERVICE_COSTS = {
     'APPOINTMENT': 50,
@@ -52,24 +54,16 @@ const BillingDashboard: React.FC = () => {
     return (
         <div>
             <Card className="mb-6">
-                <div className="p-4">
-                    <label htmlFor="patient-select" className="block text-sm font-medium text-slate-300">Select Patient to Bill</label>
-                    <select
-                        id="patient-select"
-                        className="mt-1 block w-full pl-3 pr-10 py-2 text-base bg-slate-700 border-slate-600 text-slate-200 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm rounded-md"
-                        value={selectedPatientId || ''}
-                        onChange={(e) => setSelectedPatientId(e.target.value)}
-                    >
-                        <option value="" disabled>-- Select a patient --</option>
-                        {patients.map(p => (
-                            <option key={p.id} value={p.id}>{p.name} (MRN: {p.id})</option>
-                        ))}
-                    </select>
-                </div>
+                <PatientSelect
+                    patients={patients}
+                    value={selectedPatientId}
+                    onChange={setSelectedPatientId}
+                    label="Select Patient to Bill"
+                />
             </Card>
 
             {selectedPatientId && (
-                <Card title={`Invoice for ${patients.find(p => p.id === selectedPatientId)?.name}`}>
+                <Card title={`Invoice for ${getPatientName(patients, selectedPatientId)}`}>
                     <div className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-border">
                             <thead className="bg-slate-700/50">
