@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { Appointment, Patient, ServiceRequest, DiagnosticReport } from '../types';
 import { PRACTITIONERS, LAB_TESTS } from '../constants';
@@ -16,8 +16,15 @@ const DoctorDashboard: React.FC = () => {
     const selectedPatient = patients.find(p => p.id === selectedAppointment?.patientId);
     const patientReports = diagnosticReports.filter(dr => dr.patientId === selectedPatient?.id);
 
-    const handleLabOrderSubmit = (tests: { code: string; name: string }[]) => {
-        if (!selectedAppointment || !selectedPatient) return;
+    const handleLabOrderSubmit = useCallback((tests: { code: string; name: string }[]) => {
+        if (!selectedAppointment || !selectedPatient) {
+            alert('Please select a patient appointment before submitting a lab order.');
+            return;
+        }
+        if (tests.length === 0) {
+            alert('Please select at least one test to order.');
+            return;
+        }
         tests.forEach(test => {
             addServiceRequest({
                 appointmentId: selectedAppointment.id,
@@ -28,7 +35,7 @@ const DoctorDashboard: React.FC = () => {
         });
         setIsLabOrderModalOpen(false);
         alert('Lab order(s) submitted!');
-    };
+    }, [selectedAppointment, selectedPatient, doctorId, addServiceRequest]);
 
     const LabOrderModal = ({ patientName, onSubmit, onClose }: { patientName: string, onSubmit: (tests: { code: string; name: string }[]) => void, onClose: () => void }) => {
         const [selectedTests, setSelectedTests] = useState<string[]>([]);

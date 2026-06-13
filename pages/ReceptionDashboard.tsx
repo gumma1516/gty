@@ -15,6 +15,7 @@ const ReceptionDashboard: React.FC = () => {
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [successMessage, setSuccessMessage] = useState('');
+    const [errorMessage, setErrorMessage] = useState('');
 
     // State for the appointment booking form
     const [appointmentForm, setAppointmentForm] = useState({
@@ -25,42 +26,57 @@ const ReceptionDashboard: React.FC = () => {
         e.preventDefault();
         setIsSubmitting(true);
         setSuccessMessage('');
+        setErrorMessage('');
 
         // Simulate API call
         setTimeout(() => {
-            addPatient({
-                name: patientForm.name,
-                dob: patientForm.dob,
-                gender: patientForm.gender,
-                contact: patientForm.contact,
-                address: patientForm.address,
-                emergencyContact: {
-                    name: patientForm.emergencyContactName,
-                    phone: patientForm.emergencyContactPhone
-                }
-            });
-            
-            setSuccessMessage('Patient registered successfully!');
-            setPatientForm({ name: '', dob: '', gender: Gender.Male, contact: '', address: '', emergencyContactName: '', emergencyContactPhone: '' });
-            setIsSubmitting(false);
+            try {
+                addPatient({
+                    name: patientForm.name,
+                    dob: patientForm.dob,
+                    gender: patientForm.gender,
+                    contact: patientForm.contact,
+                    address: patientForm.address,
+                    emergencyContact: {
+                        name: patientForm.emergencyContactName,
+                        phone: patientForm.emergencyContactPhone
+                    }
+                });
 
-            // Clear success message after a few seconds
-            setTimeout(() => setSuccessMessage(''), 3000);
+                setSuccessMessage('Patient registered successfully!');
+                setPatientForm({ name: '', dob: '', gender: Gender.Male, contact: '', address: '', emergencyContactName: '', emergencyContactPhone: '' });
+                setTimeout(() => setSuccessMessage(''), 3000);
+            } catch (err) {
+                const message = err instanceof Error ? err.message : 'Failed to register patient.';
+                setErrorMessage(message);
+                setTimeout(() => setErrorMessage(''), 5000);
+            } finally {
+                setIsSubmitting(false);
+            }
         }, 1000);
     };
 
     const handleAppointmentSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        const appointmentDateTime = new Date(`${appointmentForm.date}T${appointmentForm.time}`).toISOString();
+        setErrorMessage('');
+
+        const parsed = new Date(`${appointmentForm.date}T${appointmentForm.time}`);
+        if (isNaN(parsed.getTime())) {
+            setErrorMessage('Invalid date or time. Please check the values and try again.');
+            setTimeout(() => setErrorMessage(''), 5000);
+            return;
+        }
+
         addAppointment({
             patientId: appointmentForm.patientId,
             practitionerId: appointmentForm.practitionerId,
             department: appointmentForm.department,
-            date: appointmentDateTime,
+            date: parsed.toISOString(),
             reason: appointmentForm.reason
         });
-        alert('Appointment booked successfully!');
+        setSuccessMessage('Appointment booked successfully!');
         setAppointmentForm({ patientId: '', practitionerId: PRACTITIONERS[0].id, department: DEPARTMENTS[0], date: '', time: '', reason: '' });
+        setTimeout(() => setSuccessMessage(''), 3000);
     };
 
     const getPatientName = (id: string) => patients.find(p => p.id === id)?.name || 'Unknown';
@@ -133,6 +149,9 @@ const ReceptionDashboard: React.FC = () => {
                                 {successMessage && (
                                     <p className="mt-4 text-center text-sm text-green-400 bg-green-900/50 p-3 rounded-md">{successMessage}</p>
                                 )}
+                                {errorMessage && (
+                                    <p className="mt-4 text-center text-sm text-red-400 bg-red-900/50 p-3 rounded-md">{errorMessage}</p>
+                                )}
                             </div>
                         </form>
                     )}
@@ -154,6 +173,12 @@ const ReceptionDashboard: React.FC = () => {
                             </div>
                             <textarea placeholder="Reason for visit" value={appointmentForm.reason} onChange={e => setAppointmentForm({...appointmentForm, reason: e.target.value})} required className={inputClasses} />
                             <button type="submit" className="w-full bg-primary text-white py-2 px-4 rounded-md hover:bg-primary-light transition">Book Appointment</button>
+                            {successMessage && (
+                                <p className="mt-4 text-center text-sm text-green-400 bg-green-900/50 p-3 rounded-md">{successMessage}</p>
+                            )}
+                            {errorMessage && (
+                                <p className="mt-4 text-center text-sm text-red-400 bg-red-900/50 p-3 rounded-md">{errorMessage}</p>
+                            )}
                         </form>
                     )}
                 </Card>

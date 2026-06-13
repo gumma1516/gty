@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
-import { UserRole } from '../types';
+import { UserRole, ServiceRequestStatus } from '../types';
 import Card from '../components/common/Card';
 import {
     UserPlusIcon,
@@ -44,7 +44,7 @@ const HomePage: React.FC = () => {
     const { patients, appointments, serviceRequests } = useAppContext();
 
     const todayAppointments = appointments.filter(a => new Date(a.date).toDateString() === new Date().toDateString()).length;
-    const pendingLabWork = serviceRequests.filter(sr => sr.status !== 'Completed').length;
+    const pendingLabWork = serviceRequests.filter(sr => sr.status !== ServiceRequestStatus.Completed).length;
 
     const handleNavigation = (role: UserRole) => {
         navigate('/login', { state: { role } });
