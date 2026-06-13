@@ -22,11 +22,16 @@ const NurseDashboard: React.FC = () => {
     
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        const emptyFields = VITAL_SIGNS.filter(sign => !vitals[sign.text]?.trim());
+        if (emptyFields.length > 0) {
+            alert(`Please fill in all vitals: ${emptyFields.map(f => f.text).join(', ')}`);
+            return;
+        }
         const vitalsData: Omit<Observation, 'id' | 'type' | 'issued'>[] = VITAL_SIGNS.map(sign => ({
             appointmentId: appointment.id,
             patientId: appointment.patientId,
             code: { text: sign.text },
-            value: vitals[sign.text] || '',
+            value: vitals[sign.text],
             unit: sign.unit,
         }));
         addVitals(vitalsData);

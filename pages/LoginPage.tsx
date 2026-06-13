@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useLocation, useNavigate, Link } from 'react-router-dom';
+import { useLocation, Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { UserRole } from '../types';
 import Card from '../components/common/Card';
@@ -11,14 +11,12 @@ const LoginPage: React.FC = () => {
   const [error, setError] = useState('');
   const { login } = useAuth();
   const location = useLocation();
-  const navigate = useNavigate();
 
-  const { role } = (location.state as { role: UserRole }) || { role: null };
+  const state = location.state as { role?: UserRole } | null;
+  const role = state?.role ?? null;
 
-  if (!role) {
-      // Redirect to home if accessed directly without a role
-      navigate('/');
-      return null;
+  if (!role || !Object.values(UserRole).includes(role)) {
+      return <Navigate to="/" replace />;
   }
 
   const handleLogin = (e: React.FormEvent) => {

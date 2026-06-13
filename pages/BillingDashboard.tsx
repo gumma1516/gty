@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useAppContext } from '../context/AppContext';
-import { Patient } from '../types';
+import { Patient, AppointmentStatus, ServiceRequestStatus } from '../types';
 import Card from '../components/common/Card';
 
 const SERVICE_COSTS = {
@@ -17,8 +17,8 @@ const BillingDashboard: React.FC = () => {
     const billableItems = useMemo(() => {
         if (!selectedPatientId) return [];
         
-        const completedAppointments = appointments.filter(a => a.patientId === selectedPatientId && a.status === 'Completed');
-        const completedLabs = serviceRequests.filter(sr => sr.patientId === selectedPatientId && sr.status === 'Completed');
+        const completedAppointments = appointments.filter(a => a.patientId === selectedPatientId && a.status === AppointmentStatus.Completed);
+        const completedLabs = serviceRequests.filter(sr => sr.patientId === selectedPatientId && sr.status === ServiceRequestStatus.Completed);
 
         const items = [];
         completedAppointments.forEach(app => {

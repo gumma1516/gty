@@ -46,7 +46,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   const updateAppointmentStatus = (appointmentId: string, status: AppointmentStatus) => {
-    setAppointments(prev => prev.map(app => app.id === appointmentId ? { ...app, status } : app));
+    setAppointments(prev => {
+      const exists = prev.some(app => app.id === appointmentId);
+      if (!exists) {
+        console.warn(`updateAppointmentStatus: appointment "${appointmentId}" not found`);
+      }
+      return prev.map(app => app.id === appointmentId ? { ...app, status } : app);
+    });
   };
 
   const addVitals = (vitalsData: Omit<Observation, 'id' | 'type' | 'issued'>[]) => {
@@ -74,8 +80,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const addSpecimen = (specimenData: Omit<Specimen, 'id'>) => {
     const newSpecimen: Specimen = { ...specimenData, id: `SPC${Date.now()}` };
     setSpecimens(prev => [...prev, newSpecimen]);
-    // FIX: Use enum member for type safety instead of a string literal. The previous value "SampleCollected" was also incorrect and should have a space.
-    setServiceRequests(prev => prev.map(sr => sr.id === specimenData.serviceRequestId ? { ...sr, specimenId: newSpecimen.id, status: ServiceRequestStatus.SampleCollected } : sr));
+    setServiceRequests(prev => {
+      const exists = prev.some(sr => sr.id === specimenData.serviceRequestId);
+      if (!exists) {
+        console.warn(`addSpecimen: service request "${specimenData.serviceRequestId}" not found`);
+      }
+      return prev.map(sr => sr.id === specimenData.serviceRequestId ? { ...sr, specimenId: newSpecimen.id, status: ServiceRequestStatus.SampleCollected } : sr);
+    });
     return newSpecimen;
   };
 
@@ -87,8 +98,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       };
       setDiagnosticReports(prev => [...prev, newReport]);
       setObservations(prev => [...prev, ...reportData.results]);
-      // FIX: Use enum member for type safety instead of a string literal.
-      setServiceRequests(prev => prev.map(sr => sr.id === reportData.serviceRequestId ? { ...sr, reportId: newReport.id, status: ServiceRequestStatus.Completed } : sr));
+      setServiceRequests(prev => {
+        const exists = prev.some(sr => sr.id === reportData.serviceRequestId);
+        if (!exists) {
+          console.warn(`addDiagnosticReport: service request "${reportData.serviceRequestId}" not found`);
+        }
+        return prev.map(sr => sr.id === reportData.serviceRequestId ? { ...sr, reportId: newReport.id, status: ServiceRequestStatus.Completed } : sr);
+      });
       return newReport;
   };
 
