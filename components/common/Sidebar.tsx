@@ -41,7 +41,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentUserRole }) => {
             </div>
         </div>
         <nav className="flex-1 px-4 py-4 space-y-2">
-            {navLinks.map(({ to, text, icon: Icon }) => (
+            {navLinks.filter(link => link.role === null || link.role === currentUserRole).map(({ to, text, icon: Icon }) => (
                 <NavLink
                     key={to}
                     to={to}

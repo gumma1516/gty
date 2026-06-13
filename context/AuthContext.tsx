@@ -17,8 +17,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const navigate = useNavigate();
 
   const login = (role: UserRole, user: string, pass: string): boolean => {
-    // Hardcoded credentials as per user request
-    if (user === 'ggg' && pass === 'fff') {
+    const validUser = import.meta.env.VITE_APP_USER ?? '';
+    const validPass = import.meta.env.VITE_APP_PASS ?? '';
+    if (!validUser || !validPass) {
+      return false;
+    }
+    if (user === validUser && pass === validPass) {
       setIsAuthenticated(true);
       setCurrentUserRole(role);
       const path = roleToPath(role);
